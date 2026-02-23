@@ -1,0 +1,78 @@
+version: "3.9"
+
+services:
+  # redis:
+  #   image: redis:7-alpine
+  #   ports:
+  #     - "6379:6379"
+
+  # postgres:
+  #   image: postgres:16-alpine
+  #   environment:
+  #     POSTGRES_USER: ${POSTGRES_USER:-thumbnailer}
+  #     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-thumbnailer}
+  #     POSTGRES_DB: ${POSTGRES_DB:-thumbnailer}
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - pgdata:/var/lib/postgresql/data
+
+  producer:
+    build: .   
+    environment:
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      DB_HOST: ${DB_HOST:-postgres}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_USER: ${POSTGRES_USER:-thumbnailer}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-thumbnailer}
+      DB_NAME: ${POSTGRES_DB:-thumbnailer}
+      SOURCE_DIR: /data/source
+      DEST_DIR: /data/dest
+      RESIZE_MAX: ${RESIZE_MAX:-1024}
+    volumes:
+      - ${EXT_SOURCE_DIR}:/data/source:ro
+      - ${EXT_DEST_DIR}:/data/dest
+    command: ["python", "-m", "app.producer", "--source", "/data/source", "--dest", "/data/dest"]
+
+  worker-resize:
+    build: .    
+    environment:
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      DB_HOST: ${DB_HOST:-postgres}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_USER: ${POSTGRES_USER:-thumbnailer}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-thumbnailer}
+      DB_NAME: ${POSTGRES_DB:-thumbnailer}
+      SOURCE_DIR: /data/source
+      DEST_DIR: /data/dest
+      RESIZE_MAX: ${RESIZE_MAX:-1024}
+      WORKERS: ${RESIZE_WORKERS:-2}
+    volumes:
+      - ${EXT_SOURCE_DIR}:/data/source:ro
+      - ${EXT_DEST_DIR}:/data/dest
+    command: ["python", "-m", "app.worker_resize", "--source", "/data/source", "--dest", "/data/dest", "--workers", "${RESIZE_WORKERS:-2}", "--log-file", "/data/dest/resize_status.log"]
+
+  worker-metadata:
+    build: .    
+    environment:
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      DB_HOST: ${DB_HOST:-postgres}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_USER: ${POSTGRES_USER:-thumbnailer}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-thumbnailer}
+      DB_NAME: ${POSTGRES_DB:-thumbnailer}
+      SOURCE_DIR: /data/source
+      DEST_DIR: /data/dest
+      WORKERS: ${METADATA_WORKERS:-2}
+      REITTI_DB_HOST: ${REITTI_DB_HOST:-}
+      REITTI_DB_PORT: ${REITTI_DB_PORT:-5432}
+      REITTI_DB_USER: ${REITTI_DB_USER:-}
+      REITTI_DB_PASSWORD: ${REITTI_DB_PASSWORD:-}
+      REITTI_DB_NAME: ${REITTI_DB_NAME:-reitti}
+      REITTI_USER_ID: ${REITTI_USER_ID:-1}
+      PHOTO_TIMEZONE: ${PHOTO_TIMEZONE:-UTC}
+    volumes:
+      - ${EXT_SOURCE_DIR}:/data/source:ro
+      - ${EXT_DEST_DIR}:/data/dest
+    command: ["python", "-m", "app.worker_metadata", "--source", "/data/source", "--dest", "/data/dest", "--workers", "${METADATA_WORKERS:-2}", "--log-file", "/data/dest/metadata_status.log"]
+

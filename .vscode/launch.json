@@ -1,0 +1,42 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run app.producer",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "app.producer",
+            "envFile": "${workspaceFolder}/.env",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Run worker-resize",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "app.worker_resize",
+            "args": [
+                "--source", "${env:SOURCE_DIR}",
+                "--dest", "${env:DEST_DIR}",
+                "--workers", "10"
+            ],
+            "envFile": "${workspaceFolder}/.env",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Run worker-metadata",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "app.worker_metadata",
+            "args": [
+                "--source", "${env:SOURCE_DIR}",
+                "--dest", "${env:DEST_DIR}",
+                "--workers", "10"
+            ],
+            "envFile": "${workspaceFolder}/.env",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        }
+    ]
+}

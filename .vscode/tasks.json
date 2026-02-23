@@ -1,0 +1,38 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "docker: stop producer",
+            "type": "shell",
+            "command": "docker compose stop producer",
+            "presentation": {
+                "reveal": "silent",
+                "panel": "shared",
+                "close": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "docker: stop worker-resize",
+            "type": "shell",
+            "command": "docker compose stop worker-resize",
+            "presentation": {
+                "reveal": "silent",
+                "panel": "shared",
+                "close": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "docker: stop worker-metadata",
+            "type": "shell",
+            "command": "docker compose stop worker-metadata",
+            "presentation": {
+                "reveal": "silent",
+                "panel": "shared",
+                "close": true
+            },
+            "problemMatcher": []
+        }
+    ]
+}
